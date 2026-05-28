@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文法クイズ N2 - 10日間チャレンジ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--c:#e94560;--bg:#0a0e1a;--card:#111827;--border:#1f2937;--text:#e6edf3;--muted:#64748b;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;}
+  .wrap{width:100%;max-width:460px;}
+  .header{text-align:center;margin-bottom:24px;}
+  .title{font-family:'Zen Kaku Gothic New',sans-serif;font-size:22px;font-weight:900;letter-spacing:3px;color:#f1f5f9;}
+  .subtitle{font-size:11px;color:var(--muted);letter-spacing:3px;margin-top:3px;}
+  .screen{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:26px 22px;box-shadow:0 0 50px #e9456008;animation:fadeUp .4s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .day-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px;}
+  .day-btn{background:#08101e;border:1.5px solid var(--border);border-radius:10px;padding:14px 6px;cursor:pointer;text-align:center;transition:all .2s;color:var(--text);}
+  .day-btn:hover{border-color:var(--c);color:var(--c);}
+  .day-num{font-family:'Zen Kaku Gothic New',sans-serif;font-size:20px;font-weight:900;color:var(--c);}
+  .day-sub{font-size:10px;color:var(--muted);margin-top:3px;}
+  .day-done{border-color:#3fb950!important;background:#052e1644!important;}
+  .day-done .day-num{color:#3fb950!important;}
+  .progress-bar{height:4px;background:var(--border);border-radius:2px;margin-bottom:16px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--c),#f7971e);border-radius:2px;transition:width .4s;}
+  .q-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:13px;color:var(--muted);}
+  .type-badge{display:inline-block;padding:2px 9px;border-radius:5px;font-size:11px;font-weight:700;}
+  .type-quiz{background:#e9456022;color:var(--c);border:1px solid #e9456044;}
+  .type-fill{background:#f7971e22;color:#f7971e;border:1px solid #f7971e44;}
+  .type-error{background:#f8514922;color:#f85149;border:1px solid #f8514944;}
+  .q-box{background:#08101e;border:1px solid var(--border);border-radius:14px;padding:22px 18px;margin-bottom:18px;font-size:15px;line-height:2;text-align:center;}
+  .blank{display:inline-block;min-width:90px;border-bottom:2.5px solid var(--c);color:var(--c);font-weight:700;padding:0 8px;margin-bottom:-4px;transition:all .2s;}
+  .blank.correct{color:#3fb950;border-color:#3fb950;}
+  .blank.wrong{color:#f85149;border-color:#f85149;}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .choice-btn{background:#08101e;border:1.5px solid var(--border);border-radius:10px;padding:13px 8px;color:var(--text);font-size:13px;font-family:'Noto Sans JP',sans-serif;cursor:pointer;transition:all .2s;text-align:center;line-height:1.5;}
+  .choice-btn:hover:not(.disabled){border-color:var(--c);}
+  .choice-btn.correct{background:#052e16;border-color:#3fb950;color:#3fb950;}
+  .choice-btn.wrong{background:#2d1216;border-color:#f85149;color:#f85149;}
+  .choice-btn.disabled{cursor:default;}
+  .explain{background:#08101e;border:1px solid #3fb95044;border-radius:10px;padding:12px 14px;margin-top:14px;font-size:13px;color:#94a3b8;line-height:1.8;}
+  .explain strong{color:#3fb950;}
+  .next-btn{margin-top:14px;width:100%;padding:13px;background:linear-gradient(135deg,var(--c),#c23b55);border:none;border-radius:10px;color:#fff;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:15px;cursor:pointer;letter-spacing:1px;transition:all .2s;}
+  .next-btn:hover{filter:brightness(1.1);}
+  .back-btn{margin-top:10px;width:100%;padding:10px;background:transparent;border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:13px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;}
+  .result-center{text-align:center;}
+  .result-emoji{font-size:60px;margin-bottom:10px;}
+  .result-msg{font-size:20px;font-weight:700;color:#f1f5f9;margin-bottom:6px;}
+  .result-score{font-family:'Zen Kaku Gothic New',sans-serif;font-size:52px;font-weight:900;background:linear-gradient(135deg,var(--c),#f7971e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
+  .result-pct{color:var(--muted);font-size:14px;margin-bottom:24px;}
+  .result-btns{display:flex;flex-direction:column;gap:10px;}
+  .retry-btn{padding:13px;background:linear-gradient(135deg,var(--c),#c23b55);border:none;border-radius:12px;color:#fff;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:15px;cursor:pointer;}
+  .section-label{font-size:13px;color:var(--muted);text-align:center;margin-bottom:10px;}
+  .day-header{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+  .day-tag{background:#e9456022;color:var(--c);border:1px solid #e9456044;padding:3px 12px;border-radius:6px;font-size:12px;font-weight:700;}
+  .grammar-tag{background:#f7971e22;color:#f7971e;border:1px solid #f7971e44;padding:3px 10px;border-radius:6px;font-size:11px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="title">文法クイズ N2</div>
+    <div class="subtitle">10日間チャレンジ・1日20問</div>
+  </div>
+  <div id="app"></div>
+</div>
+<script>
+const DAYS=[
+  // Day 1
+  {title:"わけだ・わけではない・わけがない",questions:[
+    {type:"fill",q:"10年間日本に住んでいた。日本語が上手な{blank}だ。",blank:"わけ",options:["わけ","はず","こと","もの"],exp:"「〜わけだ」は事実・経緯からの当然の結論。10年住んでいたから上手なのは当然という納得。"},
+    {type:"quiz",q:"「彼が一人で全部食べた＿＿がない。量が多すぎる。」",options:["わけ","はず","こと","もの"],ans:"わけ",exp:"「〜わけがない」は状況・事実から論理的にあり得ないという強い否定。"},
+    {type:"fill",q:"全員が賛成している{blank}ではない。反対意見もある。",blank:"わけ",options:["わけ","はず","こと","もの"],exp:"「〜わけではない」は部分否定。全員が賛成しているわけではないが、反対もいる。"},
+    {type:"error",q:"間違いを選んでください：「毎日練習しているのだから、上手になって当然だ。」",options:["毎日","練習しているのだから","上手に","当然だ"],ans:"当然だ",exp:"この文は正しい。「〜のだから〜当然だ」は理由と結論の正しい表現。正しい文。"},
+    {type:"fill",q:"あの子が一人でできる{blank}がない。まだ小さすぎる。",blank:"わけ",options:["わけ","はず","こと","もの"],exp:"「〜わけがない」は状況・年齢から見てあり得ないという否定。"},
+    {type:"quiz",q:"「毎日練習している＿＿だから、上手になって当然だ。」",options:["わけ","はず","こと","もの"],ans:"わけ",exp:"「〜わけだから」は「〜から当然〜」という必然的な結論を導く表現。"},
+    {type:"fill",q:"嫌いな{blank}ではないが、特に好きでもない。",blank:"わけ",options:["わけ","はず","こと","もの"],exp:"「〜わけではない」は完全否定ではなく部分的否定。嫌いというほどではないという意味。"},
+    {type:"error",q:"間違いを選んでください：「彼が知らないわけがない。その場にいたのだから。」",options:["彼が","知らない","わけがない","その場にいたのだから"],ans:"わけがない",exp:"この文は正しい。「〜わけがない」は事実に基づいた強い確信の否定。正しい文。"},
+    {type:"fill",q:"3時間も待たされた。怒る{blank}だ。",blank:"わけ",options:["わけ","はず","こと","もの"],exp:"「〜わけだ」は状況から当然導かれる感情・結果。3時間待てば怒るのは当然。"},
+    {type:"quiz",q:"「全部理解している＿＿ではないが、大体はわかる。」",options:["わけ","はず","こと","もの"],ans:"わけ",exp:"「〜わけではない」は「全部ではないが」という部分否定。"},
+    {type:"fill",q:"一晩で200ページ読める{blank}がない。時間的に不可能だ。",blank:"わけ",options:["わけ","はず","こと","もの"],exp:"「〜わけがない」は論理的・物理的に不可能なことへの強い否定。"},
+    {type:"error",q:"間違いを選んでください：「雨が降っているのだから、傘を持っていきます。」",options:["雨が","降っているのだから","傘を","持っていきます"],ans:"降っているのだから",exp:"この文は正しい。「〜のだから〜する」は理由と意志的行動の自然な表現。正しい文。"},
+    {type:"fill",q:"日本語が話せる{blank}ではないが、少しなら理解できる。",blank:"わけ",options:["わけ","はず","こと","もの"],exp:"「〜わけではない」は「話せないわけではない＝少しは話せる」という部分否定。"},
+    {type:"quiz",q:"「彼は医者だ。人体の仕組みに詳しい＿＿だ。」",options:["わけ","はず","こと","もの"],ans:"わけ",exp:"職業・専門から当然の知識があるという納得の「〜わけだ」。"},
+    {type:"fill",q:"あんな難しい問題が初心者に解ける{blank}がない。",blank:"わけ",options:["わけ","はず","こと","もの"],exp:"「〜わけがない」は能力・経験から見てあり得ないという否定。"},
+    {type:"error",q:"間違いを選んでください：「嫌いなわけではないが、好きでもない。」",options:["嫌いな","わけでは","ないが","好きでもない"],ans:"わけでは",exp:"この文は正しい。「〜なわけではない」は部分否定の典型的表現。正しい文。"},
+    {type:"fill",q:"毎日残業している。疲れている{blank}だ。",blank:"わけ",options:["わけ","はず","こと","もの"],exp:"「〜わけだ」は状況から当然の結果・状態。毎日残業すれば疲れるのは当然。"},
+    {type:"quiz",q:"「知っている＿＿がないのに、知ったかぶりをしている。」",options:["わけ","はず","こと","もの"],ans:"わけ",exp:"「〜わけがないのに〜している」は事実と矛盾する言動への批判。"},
+    {type:"fill",q:"日本人が全員、日本語の文法を完璧に説明できる{blank}ではない。",blank:"わけ",options:["わけ","はず","こと","もの"],exp:"「〜わけではない」は一般化への反論・部分否定。"},
+    {type:"error",q:"間違いを選んでください：「10年間勉強したのだから、上手なわけだ。」",options:["10年間","勉強したのだから","上手な","わけだ"],ans:"わけだ",exp:"この文は正しい。「〜のだから〜わけだ」は経緯から当然の結論を導く自然な表現。正しい文。"},
+  ]},
+  // Day 2
+  {title:"はずだ・はずがない",questions:[
+    {type:"fill",q:"彼はもう到着している{blank}だ。3時間も前に出発したから。",blank:"はず",options:["はず","わけ","こと","もの"],exp:"「〜はずだ」は事実・計算に基づいた確信のある推量。"},
+    {type:"quiz",q:"「そんなことが起きる＿＿がない。ありえない話だ。」",options:["はず","わけ","こと","もの"],ans:"はず",exp:"「〜はずがない」は事実・常識から論理的にあり得ないという強い否定。"},
+    {type:"fill",q:"彼女には昨日直接伝えた。覚えている{blank}だ。",blank:"はず",options:["はず","わけ","こと","もの"],exp:"「〜はずだ」は直接経験・行動に基づいた確信。"},
+    {type:"error",q:"間違いを選んでください：「彼は10時に来るはずです。」",options:["彼は","10時に","来る","はずです"],ans:"はずです",exp:"この文は正しい。「〜はずです」は予定・確信の丁寧形として正しい表現。正しい文。"},
+    {type:"fill",q:"鍵をかけた{blank}なのに、なぜドアが開いているんだろう。",blank:"はず",options:["はず","わけ","こと","もの"],exp:"「〜はずなのに」は確信していたことと現実が食い違う場合の表現。"},
+    {type:"quiz",q:"「彼女がそんなひどいことを言う＿＿がない。あんなに優しい人なのに。」",options:["はず","わけ","こと","もの"],ans:"はず",exp:"「〜はずがない」は性格・人柄に基づいた強い否定。"},
+    {type:"fill",q:"天気予報によると、明日は晴れる{blank}だ。",blank:"はず",options:["はず","わけ","こと","もの"],exp:"「〜はずだ」は情報・根拠に基づいた確信的な推量。"},
+    {type:"error",q:"間違いを選んでください：「彼が嘘をつくはずがありません。正直な人ですから。」",options:["彼が","嘘をつく","はずがありません","正直な人ですから"],ans:"はずがありません",exp:"この文は正しい。「〜はずがありません」は「〜はずがない」の丁寧形として正しい表現。正しい文。"},
+    {type:"fill",q:"あれだけ猛練習した。今頃はうまくなっている{blank}だ。",blank:"はず",options:["はず","わけ","こと","もの"],exp:"「〜はずだ」は努力・経験量に基づいた確信。"},
+    {type:"quiz",q:"「あんなに小さな子が一人でできる＿＿がない。」",options:["はず","わけ","こと","もの"],ans:"はず",exp:"「〜はずがない」は年齢・能力から見て論理的に不可能という否定。"},
+    {type:"fill",q:"彼は絶対知っている{blank}なのに、知らないふりをしている。",blank:"はず",options:["はず","わけ","こと","もの"],exp:"「〜はずなのに」は確信と矛盾する現実への不満・疑問。"},
+    {type:"error",q:"間違いを選んでください：「この地図が正しいはずだから、この道で合っているはずだ。」",options:["地図が","正しいはずだから","この道で","合っているはずだ"],ans:"正しいはずだから",exp:"「〜はずだから〜はずだ」は二重の推量で冗長になりやすい。「正しいのだから合っているはずだ」が自然。"},
+    {type:"fill",q:"彼女は今頃もう空港に着いている{blank}だ。",blank:"はず",options:["はず","わけ","こと","もの"],exp:"「〜はずだ」は時間的計算からの確信的推量。"},
+    {type:"quiz",q:"「こんな簡単な問題が彼に解けない＿＿がない。」",options:["はず","わけ","こと","もの"],ans:"はず",exp:"「〜はずがない」は能力・難易度に対する強い確信。"},
+    {type:"fill",q:"昨日メールを送った。届いている{blank}だが、返信がない。",blank:"はず",options:["はず","わけ","こと","もの"],exp:"「〜はずだが」は確信していることと現実のギャップを表す。"},
+    {type:"error",q:"間違いを選んでください：「彼女はもう知っているはずです。昨日伝えましたから。」",options:["彼女は","知っている","はずです","昨日伝えましたから"],ans:"はずです",exp:"この文は正しい。「伝えた」という根拠に基づいた「〜はずです」は正しい用法。正しい文。"},
+    {type:"fill",q:"彼女が嘘をついている{blank}がない。そんな人ではない。",blank:"はず",options:["はず","わけ","こと","もの"],exp:"「〜はずがない」は性格・信頼関係に基づいた強い否定。"},
+    {type:"quiz",q:"「約束したのだから、必ず来る＿＿だ。」",options:["はず","わけ","こと","もの"],ans:"はず",exp:"「約束した」という事実から来るはずという確信の「〜はずだ」。"},
+    {type:"fill",q:"これだけ準備した。うまくいく{blank}だ。",blank:"はず",options:["はず","わけ","こと","もの"],exp:"「〜はずだ」は準備・努力に基づいた自信・確信。"},
+    {type:"error",q:"間違いを選んでください：「5時に来るはずだったのに、まだ来ない。」",options:["5時に","来る","はずだったのに","来ない"],ans:"はずだったのに",exp:"この文は正しい。「〜はずだったのに」は予定・期待が実現しなかった逆接の典型的表現。正しい文。"},
+  ]},
+  // Day 3
+  {title:"ものだ・ものの",questions:[
+    {type:"fill",q:"子どもは転んでもすぐ立ち上がる{blank}だ。",blank:"もの",options:["もの","こと","わけ","はず"],exp:"「〜ものだ」は一般的な傾向・習慣・常識を表す。"},
+    {type:"quiz",q:"「人の悪口を言う＿＿ではない。」",options:["もの","こと","わけ","はず"],ans:"もの",exp:"「〜ものではない」は道徳的・社会的な戒め・禁止を表す。"},
+    {type:"fill",q:"子どもの頃はよく近所の川で遊んだ{blank}だ。",blank:"もの",options:["もの","こと","わけ","はず"],exp:"「〜たものだ」は過去の習慣を懐かしんで振り返る表現。"},
+    {type:"error",q:"間違いを選んでください：「努力したものの、結果が出なかった。」",options:["努力した","ものの","結果が","出なかった"],ans:"ものの",exp:"この文は正しい。「〜ものの」は「〜けれども」と同義の逆接接続詞。正しい文。"},
+    {type:"fill",q:"卒業したら自由になれると思っていた{blank}の、現実はそう甘くなかった。",blank:"もの",options:["もの","こと","わけ","はず"],exp:"「〜ものの」は期待・想定と現実が違った場合の逆接。"},
+    {type:"quiz",q:"「時間を守る＿＿だ。社会人として最低限のマナーだ。」",options:["もの","こと","わけ","はず"],ans:"もの",exp:"「〜ものだ」は社会的常識・当然の規範を表す。"},
+    {type:"fill",q:"どんなに辛くても、人に当たる{blank}ではない。",blank:"もの",options:["もの","こと","わけ","はず"],exp:"「〜ものではない」は道徳的に許されない行動への戒め。"},
+    {type:"error",q:"間違いを選んでください：「子どもの頃はよく公園で遊んだものだ。」",options:["子どもの頃は","よく","遊んだ","ものだ"],ans:"ものだ",exp:"この文は正しい。「〜たものだ」は過去の習慣・懐かしさを表す典型的表現。正しい文。"},
+    {type:"fill",q:"彼は優秀だ{blank}の、チームワークが苦手だ。",blank:"もの",options:["もの","こと","わけ","はず"],exp:"「〜ものの」は前件を認めながら後件で逆接する書き言葉的表現。"},
+    {type:"quiz",q:"「嘘をついて人をだます＿＿ではない。」",options:["もの","こと","わけ","はず"],ans:"もの",exp:"「〜ものではない」は強い道徳的禁止・戒め。"},
+    {type:"fill",q:"若い頃はもっとエネルギーがあった{blank}だ。",blank:"もの",options:["もの","こと","わけ","はず"],exp:"「〜ものだ」は過去と現在を比較した感慨を表す。"},
+    {type:"error",q:"間違いを選んでください：「彼女は優秀なものの、経験が少ない。」",options:["彼女は","優秀な","ものの","経験が少ない"],ans:"ものの",exp:"この文は正しい。「〜ものの」は逆接の書き言葉として正しい表現。正しい文。"},
+    {type:"fill",q:"人に迷惑をかける{blank}ではない。",blank:"もの",options:["もの","こと","わけ","はず"],exp:"「〜ものではない」は社会的規範に反する行動への戒め。"},
+    {type:"quiz",q:"「昔はよくこの川で魚を釣った＿＿だ。」",options:["もの","こと","わけ","はず"],ans:"もの",exp:"「〜たものだ」は過去の習慣・思い出を懐かしむ表現。"},
+    {type:"fill",q:"約束はきちんと守る{blank}だ。",blank:"もの",options:["もの","こと","わけ","はず"],exp:"「〜ものだ」は社会的に当然とされる行動規範を表す。"},
+    {type:"error",q:"間違いを選んでください：「試験に合格したものの、思ったほど嬉しくなかった。」",options:["試験に","合格した","ものの","嬉しくなかった"],ans:"ものの",exp:"この文は正しい。「〜ものの」は逆接接続詞として自然な表現。正しい文。"},
+    {type:"fill",q:"計画は立てた{blank}の、なかなか実行に移せなかった。",blank:"もの",options:["もの","こと","わけ","はず"],exp:"「〜ものの」は準備・計画と実際の行動のギャップを表す逆接。"},
+    {type:"quiz",q:"「他人のことに口を出す＿＿ではない。」",options:["もの","こと","わけ","はず"],ans:"もの",exp:"「〜ものではない」は余計な干渉への戒め・禁止。"},
+    {type:"fill",q:"どんなに怒っていても、物を壊す{blank}ではない。",blank:"もの",options:["もの","こと","わけ","はず"],exp:"「〜ものではない」は感情に任せた破壊行為への強い否定・戒め。"},
+    {type:"error",q:"間違いを選んでください：「子どもだから、すぐ飽きるものだ。」",options:["子どもだから","すぐ","飽きる","ものだ"],ans:"ものだ",exp:"この文は正しい。「〜ものだ」は一般的な傾向・習慣を表す正しい用法。正しい文。"},
+  ]},
+  // Day 4
+  {title:"に反して・に応じて・に沿って",questions:[
+    {type:"fill",q:"予想{blank}、試験はとても簡単だった。",blank:"に反して",options:["に反して","に応じて","に沿って","に対して"],exp:"「〜に反して」は予想・期待と正反対の結果を表す。"},
+    {type:"quiz",q:"「それぞれの能力＿＿、仕事を分担した。」",options:["に応じて","に反して","に沿って","に対して"],ans:"に応じて",exp:"「〜に応じて」は基準・条件に合わせて変える対応を表す。"},
+    {type:"fill",q:"会社の方針{blank}、新しいプロジェクトを進めた。",blank:"に沿って",options:["に沿って","に応じて","に反して","に対して"],exp:"「〜に沿って」は方針・指針・手順に従って行動することを表す。"},
+    {type:"error",q:"間違いを選んでください：「規則に反して無断で欠席した。」",options:["規則に","反して","無断で","欠席した"],ans:"反して",exp:"この文は正しい。「〜に反して」は規則違反の行動を表す正しい用法。正しい文。"},
+    {type:"fill",q:"状況の変化{blank}、対応策を柔軟に変える必要がある。",blank:"に応じて",options:["に応じて","に反して","に沿って","に対して"],exp:"「〜に応じて」は変化する状況への柔軟な対応を示す。"},
+    {type:"quiz",q:"「操作マニュアル＿＿、手順通りに作業してください。」",options:["に沿って","に応じて","に反して","に対して"],ans:"に沿って",exp:"「〜に沿って」はマニュアル・手順書に従った作業を表す。"},
+    {type:"fill",q:"周囲の期待{blank}、彼女はあっさり試合に負けた。",blank:"に反して",options:["に反して","に応じて","に沿って","に対して"],exp:"「〜に反して」は周囲の期待と逆の結果になったことを表す。"},
+    {type:"error",q:"間違いを選んでください：「気温に応じて、エアコンの設定温度を変える。」",options:["気温に","応じて","設定温度を","変える"],ans:"応じて",exp:"この文は正しい。「気温に応じて変える」は状況対応の正しい表現。正しい文。"},
+    {type:"fill",q:"上司の指示{blank}、レポートを作成した。",blank:"に沿って",options:["に沿って","に応じて","に反して","に対して"],exp:"「〜に沿って」は指示・命令に従った行動を表す。"},
+    {type:"quiz",q:"「親の強い反対＿＿、自分の夢を追いかけた。」",options:["に反して","に応じて","に沿って","に対して"],ans:"に反して",exp:"「〜に反して」は反対・制止を押し切った行動を表す。"},
+    {type:"fill",q:"季節や気候{blank}、着る服を変えている。",blank:"に応じて",options:["に応じて","に反して","に沿って","に対して"],exp:"「〜に応じて」は条件・状況によって変化する行動を示す。"},
+    {type:"error",q:"間違いを選んでください：「基本方針に沿って業務を進める。」",options:["基本方針に","沿って","業務を","進める"],ans:"沿って",exp:"この文は正しい。「〜に沿って進める」は方針遵守の正しい表現。正しい文。"},
+    {type:"fill",q:"倫理的な基準{blank}、この実験には問題がある。",blank:"に反して",options:["に反して","に応じて","に沿って","に対して"],exp:"「〜に反して」は倫理・道徳の基準との矛盾・違反を表す。"},
+    {type:"quiz",q:"「策定されたガイドライン＿＿、報告書を作成した。」",options:["に沿って","に応じて","に反して","に対して"],ans:"に沿って",exp:"「〜に沿って」はガイドライン・規定に従った作業を表す。"},
+    {type:"fill",q:"市場の需要{blank}、製品の生産量を調整している。",blank:"に応じて",options:["に応じて","に反して","に沿って","に対して"],exp:"「〜に応じて調整する」は需要変化への生産対応。"},
+    {type:"error",q:"間違いを選んでください：「常識に反した発言で場が凍りついた。」",options:["常識に","反した","発言で","場が凍りついた"],ans:"反した",exp:"この文は正しい。「〜に反した（発言）」は連体修飾の正しい用法。正しい文。"},
+    {type:"fill",q:"教育方針{blank}、カリキュラムを組んだ。",blank:"に沿って",options:["に沿って","に応じて","に反して","に対して"],exp:"「〜に沿って組む」は方針・基準に従った計画立案。"},
+    {type:"quiz",q:"「専門家の予測＿＿、経済状況は悪化した。」",options:["に反して","に応じて","に沿って","に対して"],ans:"に反して",exp:"「〜に反して」は専門家の予測・見込みと異なる結果を表す。"},
+    {type:"fill",q:"利用者の年齢層{blank}、サービスの内容を変えている。",blank:"に応じて",options:["に応じて","に反して","に沿って","に対して"],exp:"「〜に応じて変える」は対象層・条件に合わせたサービス変更。"},
+    {type:"error",q:"間違いを選んでください：「計画に沿って進めたが、途中でトラブルが起きた。」",options:["計画に","沿って","進めたが","トラブルが起きた"],ans:"沿って",exp:"この文は正しい。「〜に沿って進める」は計画遵守の表現で、後に逆接が続いても問題ない。正しい文。"},
+  ]},
+  // Day 5
+  {title:"に過ぎない・に違いない・に決まっている",questions:[
+    {type:"fill",q:"これは単なる私の推測{blank}。断言はできない。",blank:"に過ぎない",options:["に過ぎない","に違いない","に決まっている","にほかならない"],exp:"「〜に過ぎない」は「〜でしかない・たいしたことではない」という限定・謙遜。"},
+    {type:"quiz",q:"「証拠もあるし、彼が犯人＿＿。」",options:["に違いない","に過ぎない","に決まっている","にほかならない"],ans:"に違いない",exp:"「〜に違いない」は証拠・根拠に基づいた強い確信的推量。"},
+    {type:"fill",q:"あれだけ評判のいい映画だ。面白い{blank}。",blank:"に決まっている",options:["に決まっている","に過ぎない","に違いない","にほかならない"],exp:"「〜に決まっている」は話者の強い確信・断定を表す。"},
+    {type:"error",q:"間違いを選んでください：「それは単なる噂に過ぎない。信じるな。」",options:["それは","単なる噂に","過ぎない","信じるな"],ans:"過ぎない",exp:"この文は正しい。「〜に過ぎない」は限定の正しい用法。正しい文。"},
+    {type:"fill",q:"これだけ練習したのだから、本番はうまくいく{blank}。",blank:"に決まっている",options:["に決まっている","に過ぎない","に違いない","にほかならない"],exp:"「〜に決まっている」は努力・準備量に基づいた強い確信・断定。"},
+    {type:"quiz",q:"「あの子は天才＿＿。こんな難しい問題をすぐ解いた。」",options:["に違いない","に過ぎない","に決まっている","にほかならない"],ans:"に違いない",exp:"行動・結果から導かれる強い推量は「〜に違いない」。"},
+    {type:"fill",q:"私はただの一介の会社員{blank}。",blank:"に過ぎない",options:["に過ぎない","に違いない","に決まっている","にほかならない"],exp:"「〜に過ぎない」は自分の立場・役割を謙遜・限定する表現。"},
+    {type:"error",q:"間違いを選んでください：「彼女は嘘をついているに違いない。」",options:["彼女は","嘘をついている","に違いない","この文は正しい"],ans:"この文は正しい",exp:"この文は正しい。「〜に違いない」は状況・証拠に基づいた確信の正しい表現。正しい文。"},
+    {type:"fill",q:"あれだけ練習したのだから、うまくなっている{blank}。",blank:"に決まっている",options:["に決まっている","に過ぎない","に違いない","にほかならない"],exp:"「〜に決まっている」は積み重ねた努力への強い確信・断定。"},
+    {type:"quiz",q:"「たまたまうまくいっただけで、これは偶然＿＿。実力ではない。」",options:["に過ぎない","に違いない","に決まっている","にほかならない"],ans:"に過ぎない",exp:"「偶然に過ぎない」は「偶然でしかない・実力ではない」という限定的評価。"},
+    {type:"fill",q:"彼はきっと何か知っている{blank}。あの態度はおかしい。",blank:"に違いない",options:["に違いない","に過ぎない","に決まっている","にほかならない"],exp:"「〜に違いない」は観察・状況から導かれる強い確信。"},
+    {type:"error",q:"間違いを選んでください：「あの有名レストランは高いに決まっている。」",options:["あの","有名レストランは","高いに","決まっている"],ans:"高いに",exp:"この文は正しい。「高いに決まっている」は確信・断定の自然な表現。正しい文。"},
+    {type:"fill",q:"彼の発言は単なる言い訳{blank}。責任を取る気がない。",blank:"に過ぎない",options:["に過ぎない","に違いない","に決まっている","にほかならない"],exp:"「〜に過ぎない」は「〜でしかない」という否定的・限定的評価。"},
+    {type:"quiz",q:"「こんな遅い時間に電話してくるなんて、何か急用がある＿＿。」",options:["に違いない","に過ぎない","に決まっている","にほかならない"],ans:"に違いない",exp:"状況から論理的に導かれる確信は「〜に違いない」。"},
+    {type:"fill",q:"こんなに遅くまで残業している。疲れている{blank}。",blank:"に決まっている",options:["に決まっている","に過ぎない","に違いない","にほかならない"],exp:"「〜に決まっている」は状況から当然の状態を断定する表現。"},
+    {type:"error",q:"間違いを選んでください：「彼の成功は努力の結果に過ぎない。」",options:["彼の成功は","努力の","結果に","過ぎない"],ans:"この文は正しい",exp:"この文は正しい。「努力の結果に過ぎない」は成功を努力だけに帰する謙遜・限定表現として自然です。ただし「努力の結果にほかならない」（強い肯定）とはニュアンスが異なります。"},
+    {type:"fill",q:"これだけ準備したのだから、本番は成功する{blank}。",blank:"に決まっている",options:["に決まっている","に過ぎない","に違いない","にほかならない"],exp:"「〜に決まっている」は前提・準備に基づいた断定。"},
+    {type:"quiz",q:"「彼は何か大事なことを隠している＿＿。目をそらしている。」",options:["に違いない","に過ぎない","に決まっている","にほかならない"],ans:"に違いない",exp:"行動・表情の観察から導かれる強い推量は「〜に違いない」。"},
+    {type:"fill",q:"彼女はもう疲れている{blank}。こんなに長時間働いたのだから。",blank:"に決まっている",options:["に決まっている","に過ぎない","に違いない","にほかならない"],exp:"「〜に決まっている」は状況から当然の状態を断定する。"},
+    {type:"error",q:"間違いを選んでください：「これは単なる練習に過ぎないが、真剣に取り組む。」",options:["これは","単なる練習に","過ぎないが","真剣に取り組む"],ans:"過ぎないが",exp:"この文は正しい。「〜に過ぎないが」は限定しつつ逆接で続ける自然な表現。正しい文。"},
+  ]},
+  // Day 6
+  {title:"ことから・ことで・ことに",questions:[
+    {type:"fill",q:"落ち葉が増えていた{blank}、秋の訪れを感じた。",blank:"ことから",options:["ことから","ことで","ことに","ことが"],exp:"「〜ことから」は観察・事実を根拠に判断・感じ取ることを表す。"},
+    {type:"quiz",q:"「毎日コツコツ練習する＿＿、技術が向上した。」",options:["ことで","ことから","ことに","ことが"],ans:"ことで",exp:"「〜ことで」は手段・行動が原因で結果が生まれることを表す。"},
+    {type:"fill",q:"驚いた{blank}に、彼女から突然プロポーズされた。",blank:"こと",options:["こと","わけ","はず","もの"],exp:"「驚いたことに」は「意外にも・驚くべきことに」という感情の前置き表現。"},
+    {type:"error",q:"間違いを選んでください：「毎日運動することで、体力がついた。」",options:["毎日","運動すること","で","体力がついた"],ans:"で",exp:"この文は正しい。「〜ことで」は手段・原因の正しい用法。正しい文。"},
+    {type:"fill",q:"その山の形が富士山に似ている{blank}、「小富士」と呼ばれている。",blank:"ことから",options:["ことから","ことで","ことに","ことが"],exp:"「〜ことから〜と呼ばれる」は名称の由来・命名根拠を表す典型的な表現。"},
+    {type:"quiz",q:"「残念な＿＿、大会は中止になってしまった。」",options:["ことに","ことから","ことで","ことが"],ans:"ことに",exp:"「残念なことに」は「残念ながら・残念にも」という感情前置き表現。"},
+    {type:"fill",q:"チーム全員が意見を出し合う{blank}、より良い解決策が生まれた。",blank:"ことで",options:["ことで","ことから","ことに","ことが"],exp:"「〜ことで」はプロセス・手段が原因で良い結果が生まれることを表す。"},
+    {type:"error",q:"間違いを選んでください：「嬉しいことに、第一志望の大学に合格した。」",options:["嬉しい","ことに","第一志望の","合格した"],ans:"ことに",exp:"この文は正しい。「嬉しいことに〜」は感情を前置きする表現として正しい。正しい文。"},
+    {type:"fill",q:"その橋がアーチ型をしている{blank}、「虹の橋」と名付けられた。",blank:"ことから",options:["ことから","ことで","ことに","ことが"],exp:"「〜ことから〜と名付けられた」は形・特徴を根拠にした命名表現。"},
+    {type:"quiz",q:"「定期的に話し合いを重ねる＿＿、信頼関係が築けた。」",options:["ことで","ことから","ことに","ことが"],ans:"ことで",exp:"「〜ことで」は継続的な行動が原因で関係が構築された結果を表す。"},
+    {type:"fill",q:"嬉しい{blank}に、長年の夢がついに叶った。",blank:"こと",options:["こと","わけ","はず","もの"],exp:"「嬉しいことに」は喜びの感情を前置きする表現。"},
+    {type:"error",q:"間違いを選んでください：「この地名は昔から湖があることから付けられた。」",options:["この地名は","昔から湖がある","ことから","付けられた"],ans:"ことから",exp:"この文は正しい。「〜ことから〜付けられた」は由来・命名根拠の正しい用法。正しい文。"},
+    {type:"fill",q:"定期的にストレッチをする{blank}、体の柔軟性が上がった。",blank:"ことで",options:["ことで","ことから","ことに","ことが"],exp:"「〜ことで」は継続的行為による身体的変化を表す。"},
+    {type:"quiz",q:"「その岩の形が亀に見える＿＿、『亀岩』と呼ばれている。」",options:["ことから","ことで","ことに","ことが"],ans:"ことから",exp:"「〜ことから〜と呼ばれる」は見た目・特徴を根拠にした命名表現。"},
+    {type:"fill",q:"悲しい{blank}に、長年飼っていた犬が亡くなった。",blank:"こと",options:["こと","わけ","はず","もの"],exp:"「悲しいことに」は悲しみの感情を前置きする表現。"},
+    {type:"error",q:"間違いを選んでください：「毎日日記を書くことで、文章力が伸びた。」",options:["毎日","日記を書くこと","で","文章力が伸びた"],ans:"で",exp:"この文は正しい。「〜ことで〜が伸びた」は手段による成長の正しい表現。正しい文。"},
+    {type:"fill",q:"残念な{blank}に、今年の文化祭は雨で中止になった。",blank:"こと",options:["こと","わけ","はず","もの"],exp:"「残念なことに」は残念な感情を前置きする表現。"},
+    {type:"quiz",q:"「その花の色が夕日に似ている＿＿、『夕焼け草』と呼ばれるようになった。」",options:["ことから","ことで","ことに","ことが"],ans:"ことから",exp:"「〜ことから〜と呼ばれるようになった」は特徴・見た目を根拠にした命名。"},
+    {type:"fill",q:"継続的に読書をする{blank}、語彙力や読解力が向上する。",blank:"ことで",options:["ことで","ことから","ことに","ことが"],exp:"「〜ことで〜が向上する」は習慣的行動による能力向上を表す。"},
+    {type:"error",q:"間違いを選んでください：「困ったことに、当日になって担当者が変わった。」",options:["困った","ことに","当日になって","担当者が変わった"],ans:"ことに",exp:"この文は正しい。「困ったことに」は感情前置きの正しい表現。正しい文。"},
+  ]},
+  // Day 7
+  {title:"にしても・としても・にせよ",questions:[
+    {type:"fill",q:"失敗した{blank}、そこから学ぶことは多い。",blank:"にしても",options:["にしても","としても","にせよ","にしろ"],exp:"「〜にしても」は逆接・譲歩。失敗という不利な条件でも学びがあるという表現。"},
+    {type:"quiz",q:"「賛成するにせよ反対する＿＿、きちんと理由を述べてください。」",options:["にせよ","にしても","としても","にしろ"],ans:"にせよ",exp:"「〜にせよ〜にせよ」はどちらの選択でも同じことが求められる全条件表現。"},
+    {type:"fill",q:"たとえ不合格だった{blank}、挑戦したこと自体に価値がある。",blank:"としても",options:["としても","にしても","にせよ","にしろ"],exp:"「たとえ〜としても」は最悪の仮定でも後件が変わらないという強い逆接。"},
+    {type:"error",q:"間違いを選んでください：「いくら忙しいにしても、連絡くらいできるはずだ。」",options:["いくら","忙しいにしても","連絡くらい","できるはずだ"],ans:"忙しいにしても",exp:"この文は正しい。「いくら〜にしても」は程度強調＋逆接の自然な表現。正しい文。"},
+    {type:"fill",q:"どんな結果になる{blank}、後悔だけはしたくない。",blank:"にせよ",options:["にせよ","にしても","としても","にしろ"],exp:"「〜にせよ」は「どのような結果であっても」という全状況包括の譲歩表現。"},
+    {type:"quiz",q:"「仮に遅刻する＿＿、必ず事前に連絡してください。」",options:["にしても","としても","にせよ","にしろ"],ans:"にしても",exp:"「〜にしても」は「そういう場合でも守るべきこと」を伝える条件付き要求。"},
+    {type:"fill",q:"仮に計画が失敗した{blank}、次の対策を考えればいい。",blank:"としても",options:["としても","にしても","にせよ","にしろ"],exp:"「〜としても」は仮定的な逆境でも前向きに対処できるという表現。"},
+    {type:"error",q:"間違いを選んでください：「どちらにせよ、最終的な結果は同じだ。」",options:["どちらにせよ","最終的な","結果は","同じだ"],ans:"どちらにせよ",exp:"この文は正しい。「どちらにせよ」は「いずれにしても」と同義の正しい表現。正しい文。"},
+    {type:"fill",q:"反対意見があった{blank}、自分の信念を貫いた。",blank:"にせよ",options:["にせよ","にしても","としても","にしろ"],exp:"「〜にせよ」は反対・障害があっても意志を貫くという強い譲歩表現。"},
+    {type:"quiz",q:"「たとえ難しい状況＿＿、諦めずに挑戦し続ける。」",options:["としても","にしても","にせよ","にしろ"],ans:"としても",exp:"「たとえ〜としても」は仮定的逆境でも変わらない意志を示す強調表現。"},
+    {type:"fill",q:"賛成する{blank}反対する{blank}、まず全員の意見を聞こう。",blank:"にせよ",options:["にせよ","にしても","としても","にしろ"],exp:"「〜にせよ〜にせよ」はどちらの立場でも同じことをすべきという全条件表現。"},
+    {type:"error",q:"間違いを選んでください：「仮に失敗したとしても、後悔はしない。」",options:["仮に","失敗した","としても","後悔はしない"],ans:"としても",exp:"この文は正しい。「仮に〜としても」は仮定的譲歩の自然な表現。正しい文。"},
+    {type:"fill",q:"理由が何であった{blank}、暴力は絶対に許されない。",blank:"にせよ",options:["にせよ","にしても","としても","にしろ"],exp:"「何であったにせよ」は理由を問わずという強い断定。"},
+    {type:"quiz",q:"「いくら疲れていた＿＿、約束を破るのはよくない。」",options:["にしても","としても","にせよ","にしろ"],ans:"にしても",exp:"「いくら〜にしても」は程度強調付きで、どんな状況でも守るべきことを示す。"},
+    {type:"fill",q:"意見が食い違う{blank}、冷静に話し合うことが大切だ。",blank:"にしても",options:["にしても","としても","にせよ","にしろ"],exp:"「〜にしても」は不利な状況・前件を認めながら後件で主張する逆接表現。"},
+    {type:"error",q:"間違いを選んでください：「成功したにしても失敗したにしても、全力を尽くした。」",options:["成功した","にしても","失敗した","にしても"],ans:"にしても",exp:"この文は正しい。「〜にしても〜にしても」はどちらの場合も同じという全条件表現。正しい文。"},
+    {type:"fill",q:"予算が不足していた{blank}、何とか工夫して解決した。",blank:"にしても",options:["にしても","としても","にせよ","にしろ"],exp:"「〜にしても」は不利な状況でも工夫・努力で乗り越えたという逆接。"},
+    {type:"quiz",q:"「いずれ＿＿、今のうちに準備しておくべきだ。」",options:["にせよ","にしても","としても","にしろ"],ans:"にせよ",exp:"「いずれにせよ」は「どちらの場合であっても」という全条件でのアドバイス。"},
+    {type:"fill",q:"立場が違う{blank}、基本的な人権は尊重されるべきだ。",blank:"にしても",options:["にしても","としても","にせよ","にしろ"],exp:"「〜にしても」は立場の違いを認めながら普遍的な価値を主張する表現。"},
+    {type:"error",q:"間違いを選んでください：「たとえ失敗したにせよ、挑戦した経験は残る。」",options:["たとえ","失敗した","にせよ","挑戦した経験は残る"],ans:"にせよ",exp:"この文は正しい。「たとえ〜にせよ」は譲歩の正しい表現。正しい文。"},
+  ]},
+  // Day 8
+  {title:"ところが・ところで・ところに",questions:[
+    {type:"fill",q:"一生懸命勉強した。{blank}、試験に落ちてしまった。",blank:"ところが",options:["ところが","ところで","ところに","ところを"],exp:"「ところが」は予想・努力に反する意外な結果を示す逆接の接続詞。"},
+    {type:"quiz",q:"「今更後悔した＿＿、もう取り返しがつかない。」",options:["ところで","ところが","ところに","ところを"],ans:"ところで",exp:"「〜たところで〜ない」は「今さら〜しても無駄・意味がない」という無益表現。"},
+    {type:"fill",q:"さあ出かけようとした{blank}、突然大雨が降り出した。",blank:"ところに",options:["ところに","ところが","ところで","ところを"],exp:"「〜ようとしたところに」は行動の直前に予期しない出来事が起きることを表す。"},
+    {type:"error",q:"間違いを選んでください：「計画通りに進めた。ところが、予算が足りなくなった。」",options:["計画通りに","進めた","ところが","予算が足りなくなった"],ans:"ところが",exp:"この文は正しい。「ところが」は予想外の事態を示す逆接接続詞として正しい用法。正しい文。"},
+    {type:"fill",q:"いくら説明した{blank}、彼は理解しようとしない。",blank:"ところで",options:["ところで","ところが","ところに","ところを"],exp:"「〜ところで〜ない」は「どれだけ努力しても無駄」という無益・無意味を表す。"},
+    {type:"quiz",q:"「ちょうど昼食を食べている＿＿、急用の電話が入った。」",options:["ところに","ところが","ところで","ところを"],ans:"ところに",exp:"「〜ているところに」はある動作の最中に別の出来事が割り込む表現。"},
+    {type:"fill",q:"万全の準備をした。{blank}、当日になって体調を崩した。",blank:"ところが",options:["ところが","ところで","ところに","ところを"],exp:"「ところが」は万全の準備という期待に反する予想外の結果を示す。"},
+    {type:"error",q:"間違いを選んでください：「今さら謝ったところで、傷ついた心は戻らない。」",options:["今さら","謝った","ところで","傷ついた心は戻らない"],ans:"ところで",exp:"この文は正しい。「〜たところで〜ない」は無益を表す典型的表現。正しい文。"},
+    {type:"fill",q:"さあ帰ろうとしていた{blank}に、上司から残業を頼まれた。",blank:"ところ",options:["ところ","わけ","はず","もの"],exp:"「帰ろうとしていたところに」は帰宅直前という場面での割り込みを表す。"},
+    {type:"quiz",q:"「自信満々で挑んだ。＿＿、あっさり負けてしまった。」",options:["ところが","ところで","ところに","ところを"],ans:"ところが",exp:"「ところが」は自信・期待に反する予想外の敗北を示す逆接接続詞。"},
+    {type:"fill",q:"今さら言い訳をした{blank}、誰も信じてくれないだろう。",blank:"ところで",options:["ところで","ところが","ところに","ところを"],exp:"「〜たところで〜ないだろう」は今さら行動しても無益という表現。"},
+    {type:"error",q:"間違いを選んでください：「会議が始まろうとしているところに、遅刻者が入ってきた。」",options:["会議が","始まろうとしている","ところに","遅刻者が入ってきた"],ans:"ところに",exp:"この文は正しい。「〜ようとしているところに〜」は直前状況への割り込みの正しい表現。正しい文。"},
+    {type:"fill",q:"すべて順調だった。{blank}、最後の最後でミスが発覚した。",blank:"ところが",options:["ところが","ところで","ところに","ところを"],exp:"「ところが」は順調という期待に反する予想外の問題発生を示す。"},
+    {type:"quiz",q:"「どんなに泣いた＿＿、亡くなった人は戻らない。」",options:["ところで","ところが","ところに","ところを"],ans:"ところで",exp:"「〜ところで〜ない」は行動しても状況が変わらない無益・不可逆性を表す。"},
+    {type:"fill",q:"ちょうど困っていた{blank}に、助けてくれる人が現れた。",blank:"ところ",options:["ところ","わけ","はず","もの"],exp:"「困っていたところに〜が現れた」は状況への救いの割り込みを表す。"},
+    {type:"error",q:"間違いを選んでください：「彼女は強気だった。ところが、結局折れた。」",options:["強気だった","ところが","結局","折れた"],ans:"ところが",exp:"この文は正しい。「ところが」は予想外の展開を示す接続詞として正しい用法。正しい文。"},
+    {type:"fill",q:"もっと早く準備していた{blank}で、間に合ったかもしれない。",blank:"ところ",options:["ところ","わけ","はず","もの"],exp:"「もっと早く〜ていたところで（間に合ったかも）」は反実仮想・後悔の表現。"},
+    {type:"quiz",q:"「ちょうど休もうとしていた＿＿に、来客があった。」",options:["ところ","わけ","はず","もの"],ans:"ところ",exp:"「〜ようとしていたところに」は予定・動作の直前への予期しない割り込み。"},
+    {type:"fill",q:"きっとうまくいくと思っていた。{blank}、結果は惨敗だった。",blank:"ところが",options:["ところが","ところで","ところに","ところを"],exp:"「ところが」は期待・確信に反する予想外の結果を示す逆接接続詞。"},
+    {type:"error",q:"間違いを選んでください：「今から急いで行ったところで、もう間に合わない。」",options:["今から","急いで行った","ところで","間に合わない"],ans:"ところで",exp:"この文は正しい。「〜たところで〜ない」は今さら行動しても無駄という正しい表現。正しい文。"},
+  ]},
+  // Day 9
+  {title:"を通じて・を通して・を踏まえて",questions:[
+    {type:"fill",q:"インターネット{blank}、世界中の人とリアルタイムでつながれる。",blank:"を通じて",options:["を通じて","を通して","を踏まえて","を経て"],exp:"「〜を通じて」は手段・媒介・チャンネルを表す。SNSやメディアなど媒体に使いやすい。"},
+    {type:"quiz",q:"「先月の業績データ＿＿、来月の販売戦略を立てた。」",options:["を踏まえて","を通じて","を通して","に基づいて"],ans:"を踏まえて",exp:"「〜を踏まえて」は事実・データを考慮・反映した上での行動・意思決定を表す。"},
+    {type:"fill",q:"留学という貴重な体験{blank}、多くのことを学んだ。",blank:"を通して",options:["を通して","を通じて","を踏まえて","を経て"],exp:"「〜を通して」は経験・プロセスを経て何かを学んだり変化したりすることを表す。"},
+    {type:"error",q:"間違いを選んでください：「話し合いを通じて、合意に達した。」",options:["話し合いを","通じて","合意に","達した"],ans:"通じて",exp:"この文は正しい。「〜を通じて合意に達する」は手段・プロセスの正しい表現。正しい文。"},
+    {type:"fill",q:"アンケートの集計結果{blank}、新しいサービスを企画した。",blank:"を踏まえて",options:["を踏まえて","を通じて","を通して","を経て"],exp:"「〜を踏まえて企画する」は調査・データを根拠にした意思決定。"},
+    {type:"quiz",q:"「一年間の研究活動＿＿、重要な発見があった。」",options:["を通して","を通じて","を踏まえて","を経て"],ans:"を通して",exp:"「〜を通して」は期間・活動のプロセスを経た成果・変化を表す。"},
+    {type:"fill",q:"SNSやメディア{blank}、誤った情報が瞬く間に広まった。",blank:"を通じて",options:["を通じて","を通して","を踏まえて","を経て"],exp:"「〜を通じて広まる」はSNS・メディアという媒介を経た情報拡散を表す。"},
+    {type:"error",q:"間違いを選んでください：「今回の失敗を踏まえて、再発防止策を検討する。」",options:["今回の","失敗を","踏まえて","再発防止策を検討する"],ans:"踏まえて",exp:"この文は正しい。「失敗を踏まえて検討する」は反省・教訓を活かした行動の正しい表現。正しい文。"},
+    {type:"fill",q:"過去の失敗の経験{blank}、今度は慎重に進めることにした。",blank:"を踏まえて",options:["を踏まえて","を通じて","を通して","を経て"],exp:"「〜を踏まえて」は前の失敗・経験を教訓として活かした行動を表す。"},
+    {type:"quiz",q:"「弁護士＿＿、先方と交渉を進めた。」",options:["を通じて","を通して","を踏まえて","を経て"],ans:"を通じて",exp:"「〜を通じて」は仲介者・代理人を媒介とした行動を表す。"},
+    {type:"fill",q:"ユーザーから集めたフィードバック{blank}、アプリを大幅に改善した。",blank:"を踏まえて",options:["を踏まえて","を通じて","を通して","を経て"],exp:"「〜を踏まえて改善する」はフィードバックという根拠に基づいた改善行動。"},
+    {type:"error",q:"間違いを選んでください：「音楽を通して、異文化への理解が深まった。」",options:["音楽を","通して","異文化への","理解が深まった"],ans:"通して",exp:"この文は正しい。「〜を通して深まる」は経験・手段による変化の正しい表現。正しい文。"},
+    {type:"fill",q:"数々の困難{blank}、彼女は一回りも二回りも成長した。",blank:"を通して",options:["を通して","を通じて","を踏まえて","を経て"],exp:"「〜を通して成長する」は試練・経験のプロセスを経た人間的成長を表す。"},
+    {type:"quiz",q:"「現状の課題と問題点＿＿、次期計画を策定した。」",options:["を踏まえて","を通じて","を通して","を経て"],ans:"を踏まえて",exp:"「〜を踏まえて策定する」は現状分析を根拠にした計画立案。"},
+    {type:"fill",q:"このドキュメンタリー{blank}、環境問題の深刻さを多くの人に伝えたい。",blank:"を通して",options:["を通して","を通じて","を踏まえて","を経て"],exp:"「〜を通して伝える」は作品・媒体を経てメッセージを届ける表現。「〜を通じて」も可。"},
+    {type:"error",q:"間違いを選んでください：「今回の議論の結果を踏まえて、方針を修正した。」",options:["今回の","議論の結果を","踏まえて","方針を修正した"],ans:"踏まえて",exp:"この文は正しい。「議論の結果を踏まえて修正する」は根拠に基づく意思決定の正しい表現。正しい文。"},
+    {type:"fill",q:"外交ルート{blank}、秘密裏に交渉が進められた。",blank:"を通じて",options:["を通じて","を通して","を踏まえて","を経て"],exp:"「〜を通じて」は外交・公式チャンネルという媒介を経た行動を表す。"},
+    {type:"quiz",q:"「これまでの研究の蓄積＿＿、新たな仮説を立てた。」",options:["を踏まえて","を通じて","を通して","を経て"],ans:"を踏まえて",exp:"「〜を踏まえて」は蓄積された知識・研究を考慮した新しい仮説の構築。"},
+    {type:"fill",q:"幅広い読書{blank}、多様な視点や考え方を身につけることができる。",blank:"を通して",options:["を通して","を通じて","を踏まえて","を経て"],exp:"「〜を通して身につける」は読書というプロセスを経た能力獲得を表す。"},
+    {type:"error",q:"間違いを選んでください：「市場調査の結果を踏まえて、新商品を投入した。」",options:["市場調査の","結果を","踏まえて","新商品を投入した"],ans:"踏まえて",exp:"この文は正しい。「調査結果を踏まえて投入する」は根拠に基づく事業判断の正しい表現。正しい文。"},
+  ]},
+  // Day 10
+  {title:"総復習",questions:[
+    {type:"fill",q:"10年間日本で働いてきた。日本のビジネス文化に詳しい{blank}だ。",blank:"わけ",options:["わけ","はず","こと","もの"],exp:"「〜わけだ」は経緯・事実からの当然の結論・納得を表す。"},
+    {type:"quiz",q:"「彼がそんなことを知らない＿＿がない。現場にいたのだから。」",options:["はず","わけ","こと","もの"],ans:"はず",exp:"「〜はずがない」は事実・状況に基づいた強い否定。"},
+    {type:"fill",q:"全員の予想{blank}、選挙の結果は大逆転だった。",blank:"に反して",options:["に反して","に応じて","に沿って","に対して"],exp:"「〜に反して」は予想・期待と正反対の結果を表す。"},
+    {type:"error",q:"間違いを選んでください：「嫌いなわけではないが、積極的に食べたいとは思わない。」",options:["嫌いな","わけでは","ないが","食べたいとは思わない"],ans:"わけでは",exp:"この文は正しい。「〜なわけではない」は部分否定の正しい表現。正しい文。"},
+    {type:"fill",q:"あれは単なる運{blank}。実力とは関係ない。",blank:"に過ぎない",options:["に過ぎない","に違いない","に決まっている","にほかならない"],exp:"「〜に過ぎない」は「〜でしかない」という限定・矮小化の表現。"},
+    {type:"quiz",q:"「努力したものの、結果が出なかった。」この「ものの」の意味は？",options:["逆接","順接","目的","条件"],ans:"逆接",exp:"「〜ものの」は「〜けれども」と同義の逆接接続詞。書き言葉的表現。"},
+    {type:"fill",q:"今回の調査結果{blank}、新しいマーケティング戦略を立てた。",blank:"を踏まえて",options:["を踏まえて","を通じて","を通して","に基づいて"],exp:"「〜を踏まえて」は調査・結果を考慮した上での意思決定・行動を表す。"},
+    {type:"error",q:"間違いを選んでください：「どちらにせよ、今すぐ決断しなければならない。」",options:["どちらにせよ","今すぐ","決断し","なければならない"],ans:"どちらにせよ",exp:"この文は正しい。「どちらにせよ」は全条件での共通結論の正しい表現。正しい文。"},
+    {type:"fill",q:"その滝の形が白い糸のように見える{blank}、「白糸の滝」と呼ばれている。",blank:"ことから",options:["ことから","ことで","ことに","ことが"],exp:"「〜ことから〜と呼ばれる」は見た目・特徴を根拠にした命名・由来表現。"},
+    {type:"quiz",q:"「目が泳いでいる。彼は何か隠している＿＿。」",options:["に違いない","に過ぎない","に決まっている","にほかならない"],ans:"に違いない",exp:"観察・証拠から導かれる強い確信は「〜に違いない」。"},
+    {type:"fill",q:"子どもの頃はよく祖父母の家で過ごした{blank}だ。",blank:"もの",options:["もの","こと","わけ","はず"],exp:"「〜たものだ」は過去の習慣・思い出を懐かしんで振り返る表現。"},
+    {type:"error",q:"間違いを選んでください：「需要に応じて生産量を調整することが重要だ。」",options:["需要に","応じて","生産量を","調整すること"],ans:"応じて",exp:"この文は正しい。「〜に応じて調整する」は状況対応の正しい表現。正しい文。"},
+    {type:"fill",q:"順調に進んでいた。{blank}、最後の段階で問題が発生した。",blank:"ところが",options:["ところが","ところで","ところに","ところを"],exp:"「ところが」は順調という期待に反する予想外の問題発生を示す逆接接続詞。"},
+    {type:"quiz",q:"「今更謝った＿＿、もう手遅れだ。」",options:["ところで","ところが","ところに","ところを"],ans:"ところで",exp:"「〜たところで〜だ」は今さら行動しても無意味・手遅れという表現。"},
+    {type:"fill",q:"たとえ負けた{blank}、最後まで全力を尽くした選手たちを誇りに思う。",blank:"としても",options:["としても","にしても","にせよ","にしろ"],exp:"「たとえ〜としても」は結果を問わず評価する仮定的逆接表現。"},
+    {type:"error",q:"間違いを選んでください：「SNSを通じて、多くのファンと交流している。」",options:["SNSを","通じて","多くの","交流している"],ans:"通じて",exp:"この文は正しい。「SNSを通じて交流する」はSNSを媒介とした交流の正しい表現。正しい文。"},
+    {type:"fill",q:"これだけ証拠が揃っているのだから、彼が犯人{blank}。",blank:"に決まっている",options:["に決まっている","に過ぎない","に違いない","にほかならない"],exp:"「〜に決まっている」は証拠・状況に基づいた断定的確信を表す。"},
+    {type:"quiz",q:"「嬉しい＿＿に、念願だった海外赴任の話が来た。」",options:["こと","わけ","はず","もの"],ans:"こと",exp:"「嬉しいことに」は喜びの感情を前置きする表現。"},
+    {type:"fill",q:"感情的になっているときでも、人を傷つけるような言葉を使う{blank}ではない。",blank:"もの",options:["もの","こと","わけ","はず"],exp:"「〜ものではない」は感情的な状況でも守るべき道徳的規範への戒め。"},
+    {type:"error",q:"間違いを選んでください：「今回の反省点を踏まえて、次回はより良い準備をしたい。」",options:["今回の","反省点を","踏まえて","準備をしたい"],ans:"踏まえて",exp:"この文は正しい。「反省点を踏まえて準備する」は教訓を活かした行動の正しい表現。正しい文。"},
+  ]},
+];
+
+let S={phase:'day',dayIdx:0,qIdx:0,sel:null,score:0};
+const done=JSON.parse(localStorage.getItem('n2done')||'[]');
+
+function render(){
+  const app=document.getElementById('app');
+  if(S.phase==='day') app.innerHTML=renderDay();
+  else if(S.phase==='play') app.innerHTML=renderPlay();
+  else if(S.phase==='result') app.innerHTML=renderResult();
+}
+function renderDay(){
+  const btns=DAYS.map((d,i)=>{
+    const isDone=done.includes(i);
+    return `<button class="day-btn${isDone?' day-done':''}" onclick="startDay(${i})">
+      <div class="day-num">Day${i+1}</div>
+      <div class="day-sub">${isDone?'✓ 完了':d.title.length>8?d.title.substring(0,8)+'…':d.title}</div>
+    </button>`;
+  }).join('');
+  return `<div class="screen"><div class="section-label">日を選んでください（全10日・各20問）</div><div class="day-grid">${btns}</div></div>`;
+}
+function renderPlay(){
+  const d=DAYS[S.dayIdx];const q=S.questions[S.qIdx];const total=S.questions.length;
+  const pct=((S.qIdx)/total*100).toFixed(0);
+  let typeCls='type-quiz',typeLabel='四択クイズ';
+  if(q.type==='fill'){typeCls='type-fill';typeLabel='穴埋め';}
+  if(q.type==='error'){typeCls='type-error';typeLabel='誤文訂正';}
+  let qHTML='';
+  if(q.type==='fill'){
+    const parts=q.q.split('{blank}');
+    let blankCls='blank';let blankText='　　　　　';
+    if(S.sel){blankCls+=(S.sel===q.blank?' correct':' wrong');blankText=S.sel;}
+    qHTML=`<div class="q-box">${parts[0]}<span class="${blankCls}">${blankText}</span>${parts[1]||''}</div>`;
+  } else {qHTML=`<div class="q-box">${q.q}</div>`;}
+  const correctAns=q.type==='fill'?q.blank:q.ans;
+  const choicesHTML=q.options.map(c=>{
+    let cls='choice-btn';
+    if(S.sel){cls+=' disabled';if(c===correctAns)cls+=' correct';else if(c===S.sel)cls+=' wrong';}
+    return `<button class="${cls}" onclick="selAnswer('${c.replace(/'/g,"\\'")}')">${c}</button>`;
+  }).join('');
+  const expHTML=S.sel?`<div class="explain"><strong>解説：</strong>${q.exp}</div>`:'';
+  const nextLabel=S.qIdx+1>=total?'結果を見る →':'次へ →';
+  return `<div class="screen">
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="q-meta"><span>問題 ${S.qIdx+1} / ${total}</span><span class="type-badge ${typeCls}">${typeLabel}</span></div>
+    <div class="day-header"><span class="day-tag">Day ${S.dayIdx+1}</span><span class="grammar-tag">${d.title}</span></div>
+    ${qHTML}<div class="choices">${choicesHTML}</div>${expHTML}
+    ${S.sel?`<button class="next-btn" onclick="nextQ()">${nextLabel}</button>`:''}
+  </div>`;
+}
+function renderResult(){
+  const total=S.questions.length;
+  const pct=Math.round(S.score/total*100);
+  const emoji=pct>=80?'🏆':pct>=60?'⭐':'📖';
+  const msg=pct>=80?'素晴らしい！':pct>=60?'よくできました！':'もう少し練習しましょう';
+  return `<div class="screen"><div class="result-center">
+    <div class="result-emoji">${emoji}</div>
+    <div class="result-msg">${msg}</div>
+    <div class="result-score">${S.score} / ${total}</div>
+    <div class="result-pct">正答率 ${pct}%</div>
+    <div class="result-btns">
+      <button class="retry-btn" onclick="retryDay()">もう一度 Day ${S.dayIdx+1}</button>
+      <button class="back-btn" onclick="goDay()">← 日一覧に戻る</button>
+    </div>
+  </div></div>`;
+}
+function shuffle(arr){return [...arr].sort(()=>Math.random()-.5);}
+function startDay(i){
+  const questions=DAYS[i].questions.map(q=>({...q,options:shuffle(q.options)}));
+  S={phase:'play',dayIdx:i,qIdx:0,sel:null,score:0,questions};
+  render();
+}
+function selAnswer(c){
+  if(S.sel)return;S.sel=c;
+  const q=S.questions[S.qIdx];
+  const ans=q.type==='fill'?q.blank:q.ans;
+  if(c===ans)S.score++;render();
+}
+function nextQ(){
+  const total=S.questions.length;
+  if(S.qIdx+1>=total){
+    if(!done.includes(S.dayIdx)){done.push(S.dayIdx);localStorage.setItem('n2done',JSON.stringify(done));}
+    S.phase='result';
+  } else {S.qIdx++;S.sel=null;}
+  render();
+}
+function retryDay(){startDay(S.dayIdx);}
+function goDay(){S.phase='day';render();}
+render();
+</script>
+</body>
+</html>
